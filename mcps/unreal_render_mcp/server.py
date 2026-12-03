@@ -11,12 +11,18 @@ import os
 _current_dir = os.path.dirname(os.path.abspath(__file__))
 if _current_dir not in sys.path:
     sys.path.insert(0, _current_dir)
+if not __package__:
+    # Direct launches must use tools from this checkout even if another version is installed.
+    sys.path.insert(1, os.path.dirname(os.path.dirname(_current_dir)))
 
 import logging
 from contextlib import asynccontextmanager
 from typing import AsyncIterator, Dict, Any
 
 from fastmcp import FastMCP
+from mcps.ue_blueprint_regression import find_blueprint_layout_selection, run_blueprint_layout_regression
+from mcps.ue_pie_regression import run_pie_regression
+from mcps.ue_pie_regression.interaction import run_pie_input_comparison
 
 # Use absolute imports for MCP runtime compatibility
 from connection import reset_unreal_connection
@@ -121,6 +127,11 @@ mcp = FastMCP(
     "UnrealRenderMCP",
     lifespan=server_lifespan
 )
+
+mcp.tool()(run_pie_regression)
+mcp.tool()(run_pie_input_comparison)
+mcp.tool()(run_blueprint_layout_regression)
+mcp.tool()(find_blueprint_layout_selection)
 
 
 # ============================================================================

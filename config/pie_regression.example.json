@@ -1,0 +1,23 @@
+{
+  "editor_exe": "../UnrealEngine/Engine/Binaries/Win64/UnrealEditor.exe",
+  "project": "../Sample/Sample.uproject",
+  "map": "/Game/Tests/ScaleProbe",
+  "cases": [
+    {
+      "id": "default_scale",
+      "actor": "BP_ScaleProbe_C_0",
+      "input_root_component": "DefaultSceneRoot",
+      "expected_actor_scale": [1, 1, 1],
+      "component": "Sphere",
+      "expected_world_scale": [1, 1, 1]
+    },
+    {
+      "id": "scaled_x",
+      "actor": "BP_ScaleProbe_C_1",
+      "input_root_component": "DefaultSceneRoot",
+      "expected_actor_scale": [2, 1, 1],
+      "component": "Sphere",
+      "expected_world_scale": [2, 2, 2]
+    }
+  ]
+}

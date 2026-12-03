@@ -1,0 +1,7 @@
+{
+  "editor_exe": "../UnrealEngine/Engine/Binaries/Win64/UnrealEditor.exe",
+  "project": "../Sample/Sample.uproject",
+  "map": "/Game/Tests/ScaleProbe",
+  "blueprint": "/Game/Examples/BP_ScaleProbe",
+  "selection_request": "把 BP_ScaleProbe 里给球体设置世界缩放的那段排整齐"
+}

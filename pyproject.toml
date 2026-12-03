@@ -9,6 +9,9 @@ dependencies = [
     "fastmcp>=2.0.0",
 ]
 
+[project.scripts]
+taagent-pie = "mcps.ue_pie_regression.__main__:main"
+
 [project.optional-dependencies]
 dev = [
     "pytest>=7.0.0",

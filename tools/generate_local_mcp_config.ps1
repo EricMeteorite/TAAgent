@@ -1,3 +1,5 @@
+param([switch]$PieOnly)
+
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
@@ -7,7 +9,11 @@ Set-TaAgentProcessEnvironment
 
 $runtimeRoot = Get-TaAgentRuntimeRoot
 $configDir = Join-Path $runtimeRoot "config"
-$configPath = Join-Path $configDir "mcp_config.local.json"
+$configPath = if ($PieOnly) {
+    Join-Path $configDir "mcp_config.pie-only.json"
+} else {
+    Join-Path $configDir "mcp_config.local.json"
+}
 
 if (-not (Test-Path $configDir)) {
     New-Item -ItemType Directory -Path $configDir -Force | Out-Null
@@ -25,6 +31,14 @@ $config = [ordered]@{
         "unreal-render" = [ordered]@{
             command = "powershell.exe"
             args = @("-ExecutionPolicy", "Bypass", "-File", $unrealScript)
+        }
+    }
+}
+if ($PieOnly) {
+    $config.mcpServers = [ordered]@{
+        "ue-pie-regression" = [ordered]@{
+            command = Join-Path $runtimeRoot ".venv\Scripts\python.exe"
+            args = @("-m", "mcps.ue_pie_regression", "serve")
         }
     }
 }
