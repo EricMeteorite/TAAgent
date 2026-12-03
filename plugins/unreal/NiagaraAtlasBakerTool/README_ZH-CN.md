@@ -22,17 +22,37 @@
 
 ## 安装
 
-1. 把整个目录复制到你的项目插件目录：
+### 美术使用：Launcher 引擎预编译包
+
+使用与自己的引擎版本、平台对应的预编译包，例如 `Launcher UE 5.7.4 / Win64`。源码引擎项目里的 DLL 不应直接分发给 Launcher 引擎用户，即使显示的版本号相同，构建标识和二进制也可能不兼容。
+
+1. 关闭 Unreal Editor。已有旧插件时，先把整个旧目录移到项目之外备份，避免混用旧 DLL。
+2. 将分发包中的 `NiagaraAtlasBakerTool` 文件夹复制到：
 
 `<YourProject>/Plugins/NiagaraAtlasBakerTool`
 
-2. 打开项目。
+3. 确认 `.uplugin` 直接位于上述目录，且保留包内 `Binaries`、`Intermediate`、`Source` 等文件夹。
+4. 使用对应版本的引擎打开项目；必要时在插件管理器中启用插件并重启。
+5. 进入 `Window -> Niagara Atlas Baker`。
 
-3. 如果提示编译插件，选择编译。
+使用匹配的预编译包无需在美术电脑上编译本插件。如果仍提示模块缺失或版本不同，请检查引擎版本、是否混入旧文件，以及项目和引擎目录中是否装了两份插件。项目中的其他 C++ 模块和插件仍需各自匹配该引擎。
 
-4. 进入菜单：
+### 开发者：从源码制作分发包
 
-`Window -> Niagara Atlas Baker`
+本仓库目录是插件源码，需要由装有 Visual Studio C++ 工具链和 Windows SDK 的电脑编译。Launcher 引擎同样可以编译这个插件，无需编译整个引擎。
+
+使用目标版本的引擎运行以下 PowerShell 命令，替换示例路径：
+
+```powershell
+& 'D:\Epic\Engine\UE_5.7\Engine\Build\BatchFiles\RunUAT.bat' BuildPlugin `
+  '-Plugin=D:\TAAgent\plugins\unreal\NiagaraAtlasBakerTool\NiagaraAtlasBakerTool.uplugin' `
+  '-Package=D:\PluginPackages\NiagaraAtlasBakerTool-Launcher-5.7.4-Win64' `
+  -HostPlatforms=Win64 -NoTargetPlatforms -Unattended -UTF8Output
+```
+
+`-Package` 必须使用专用的新输出目录；BuildPlugin 会清空已存在的输出目录，不能指向源码、项目或引擎目录。插件仅含 Editor 模块，因此只构建 Win64 编辑器模块。
+
+将成功生成的整个输出目录作为插件分发，安装时将文件夹命名为 `NiagaraAtlasBakerTool`。不要只复制 DLL，也不要手动修改 `.modules` 的 BuildId 来绕过兼容性检查。不同引擎版本或自定义引擎构建应分别编译和验证。
 
 ## 使用
 
