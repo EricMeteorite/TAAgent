@@ -220,6 +220,20 @@ python -m mcps.ue_blueprint_regression --config path/to/layout.json --selection-
 
 ---
 
+### 从项目外查找 Niagara、转换成 UMG 并验证播放
+
+`find_niagara_effects` 读取指定 `.uproject` 和项目插件中保存的资源，输出可复查的目录、原始缩略图、UMG 路径和 Niagara 控件名。传入 `project`、`query` 和项目以外的 `output_dir`。后续用 `search_niagara_catalog(catalog_path, query)` 即可搜索同一份目录。可传 `aliases` 记录团队的中文叫法。目录或资源包读取失败时，搜索会保留已找到的结果，未命中时返回 `incomplete`。旧索引缺少目录读取记录，重新扫描即可补齐。
+
+`convert_niagara_to_ui` 接受完整的 `editor` 可执行文件路径、`project`、源 `system`、新控件的 `output_package` 和 `output_dir`。工具读取项目 UMG 实际保存的材质映射、同目录的 UI 材质或同母材质的现有实例。一个特效有多种外观时，用 `reference_widget` 和 `reference_control` 选择具体用法。可明确指定 `material_remap`。项目需要已有的 Niagara UI Renderer 运行模块和适配其资产版本的 UE 编辑器。
+
+转换在独立资源副本中执行。交付目录 `deliverable/Content` 只包含新建的 UMG 和本次新建的 UI 材质实例，控件继续引用原 Niagara 系统。原项目路径冲突、GPU 模拟、不支持的渲染器、未能安全转译的参数和不可见的播放都会在报告中说明。默认用 Android Low 预览重新打开控件并进入 PIE，记录粒子数、画面变化和编辑器着色器统计。制作或播放日志出现蓝图错误时，报告保留原始诊断，本次结果无法通过验收。有同源 UMG 映射时，还会对比两组同步播放的 UI 帧。用 `size`、`duration`、`samples` 指定检查窗口，按特效设置 `max_particles`、`max_renderers`、`max_pixel_texture_samples` 或 `max_changed_fraction`。变化像素反映指定窗口的可见面积。帧耗和实际透明叠绘成本需要单独测量。
+
+```powershell
+python -m mcps.ue_niagara_ui find find-request.json
+python -m mcps.ue_niagara_ui search path/to/catalog.json Storm
+python -m mcps.ue_niagara_ui convert convert-request.json
+```
+
 ## 技术参考主题
 
 | 主题 | 用途 | 适用场景 |

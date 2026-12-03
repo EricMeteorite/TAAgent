@@ -91,6 +91,7 @@ def test_existing_unreal_server_lists_the_new_tool_via_its_script_entrypoint(tmp
             await session.initialize()
             names = {tool.name for tool in (await session.list_tools()).tools}
             assert {"get_editor_context", "run_pie_regression", "run_blueprint_layout_regression",
-                      "find_blueprint_layout_selection", "run_pie_input_comparison"} <= names
+                      "find_blueprint_layout_selection", "run_pie_input_comparison",
+                      "find_niagara_effects", "search_niagara_catalog", "convert_niagara_to_ui"} <= names
 
     asyncio.run(probe())

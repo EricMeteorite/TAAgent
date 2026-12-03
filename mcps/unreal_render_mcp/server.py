@@ -23,6 +23,7 @@ from fastmcp import FastMCP
 from mcps.ue_blueprint_regression import find_blueprint_layout_selection, run_blueprint_layout_regression
 from mcps.ue_pie_regression import run_pie_regression
 from mcps.ue_pie_regression.interaction import run_pie_input_comparison
+from mcps.ue_niagara_ui import convert_niagara_to_ui, find_niagara_effects, search_niagara_catalog
 
 # Use absolute imports for MCP runtime compatibility
 from connection import reset_unreal_connection
@@ -132,6 +133,9 @@ mcp.tool()(run_pie_regression)
 mcp.tool()(run_pie_input_comparison)
 mcp.tool()(run_blueprint_layout_regression)
 mcp.tool()(find_blueprint_layout_selection)
+mcp.tool()(find_niagara_effects)
+mcp.tool()(search_niagara_catalog)
+mcp.tool()(convert_niagara_to_ui)
 
 
 # ============================================================================
