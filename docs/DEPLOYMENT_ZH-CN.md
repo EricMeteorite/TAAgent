@@ -59,9 +59,9 @@ TAAgent 不是单一程序，而是三块东西组合起来:
 
 ### 管理已安装的工具
 
-仓库根目录有一个 TAAgent.bat，双击打开后会显示一个菜单，所有操作都可以通过输入编号完成:
+需要维护时，双击 `tools/管理TAAgent.bat`，按编号选择操作。
 
-- 首次安装环境
+- 初始化或修复本地运行环境
 - 部署/卸载 UE 插件
 - 启动 MCP 服务
 - 生成 UE Python Console 代码
@@ -140,7 +140,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\start_renderdoc_mcp.ps1
 powershell -ExecutionPolicy Bypass -File .\tools\trigger_renderdoc_live_capture.ps1
 ```
 
-或者直接在 TAAgent.bat 菜单里使用 [10]。
+也可以打开 `tools/管理TAAgent.bat`，选择 `[10]`。
 
 这个入口的特点:
 
@@ -394,7 +394,7 @@ TAAgent 自己可以做到独立，但宿主软件仍然要存在。
 
 ### 8.6 我用完了想彻底卸载怎么做
 
-双击管理工具 `TAAgent.bat` 后选 `0`，会先移除当前安装在 AI 客户端中登记的连接。菜单还会清理本地运行目录，请先保存其中需要保留的交付文件和验证报告。若只想断开 AI 连接，可从 TAAgent 目录运行 `.\.taagent-local\.venv\Scripts\python.exe tools/setup_ai_clients.py remove`。
+双击 `tools/管理TAAgent.bat` 后选 `0`，会先移除当前安装在 AI 客户端中登记的连接。菜单还会清理本地运行目录，请先保存其中需要保留的交付文件和验证报告。若只想断开 AI 连接，可从 TAAgent 目录运行 `.\.taagent-local\.venv\Scripts\python.exe tools/setup_ai_clients.py remove`。
 
 完整卸载步骤:
 

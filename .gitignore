@@ -46,13 +46,6 @@ Build/
 Saved/
 *.log
 
-# UE plugin specific
-plugins/unreal/UnrealMCP/RenderingMCP/Binaries/
-plugins/unreal/UnrealMCP/RenderingMCP/Intermediate/
-plugins/unreal/UnrealMCP/RenderingMCP/DerivedDataCache/
-plugins/unreal/UnrealMCP/RenderingMCP/Saved/
-plugins/unreal/UnrealMCP/RenderingMCP/.vs/
-
 # UE plugin package output (generated copy)
 plugins/unreal/UnrealMCP/RenderingMCP/Plugins/UnrealMCP/Package/
 

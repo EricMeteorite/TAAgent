@@ -355,11 +355,14 @@ else:
 
 
 @cli.command()
-@click.option('--output', '-o', default='output/screenshot.png', help='输出路径')
+@click.option('--output', '-o', help='输出路径')
 @click.option('--width', '-w', default=1920, help='宽度')
 @click.option('--height', '-h', default=1080, help='高度')
 def screenshot(output, width, height):
     """截取视口截图"""
+    if output is None:
+        runtime = Path(os.environ.get("TAAGENT_RUNTIME_ROOT") or _repo_root() / ".taagent-local")
+        output = runtime / "output" / "viewport" / "screenshot.png"
     abs_output = os.path.abspath(output)
     os.makedirs(os.path.dirname(abs_output), exist_ok=True)
     

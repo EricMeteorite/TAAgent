@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 def _resolve_temp_dir() -> Path:
-    configured_dir = os.environ.get("TAAGENT_UE_CLI_DIR")
+    configured_dir = os.environ.get("UE_CLI_TEMP_DIR") or os.environ.get("TAAGENT_UE_CLI_DIR")
     if configured_dir:
         return Path(configured_dir)
 
@@ -73,7 +73,7 @@ if __name__ == "__main__":
     import sys
     
     if len(sys.argv) < 2:
-        print("Usage: python test_import.py <command> [args]")
+        print(f"Usage: python {Path(__file__).name} <command> [args]")
         print("Commands:")
         print("  log [lines] [filter]  - Get output log")
         print("  texture <path>        - Import texture")

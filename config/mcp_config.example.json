@@ -1,17 +1,15 @@
 {
   "mcpServers": {
     "renderdoc": {
-      "command": "python",
-      "args": ["-m", "mcp_server.server"],
-      "cwd": "D:/ABSOLUTE/PATH/TO/TAAgent/mcps/renderdoc_mcp",
+      "command": "D:/ABSOLUTE/PATH/TO/TAAgent/.taagent-local/.venv/Scripts/python.exe",
+      "args": ["-I", "-X", "utf8", "-u", "-m", "mcps.renderdoc_mcp.mcp_server.server"],
       "env": {
-        "RENDERDOC_PATH": "C:/Program Files/RenderDoc"
+        "RENDERDOC_MCP_IPC_DIR": "D:/ABSOLUTE/PATH/TO/TAAgent/.taagent-local/ipc/renderdoc"
       }
     },
     "unreal-render": {
-      "command": "python",
-      "args": ["server.py"],
-      "cwd": "D:/ABSOLUTE/PATH/TO/TAAgent/mcps/unreal_render_mcp",
+      "command": "D:/ABSOLUTE/PATH/TO/TAAgent/.taagent-local/.venv/Scripts/python.exe",
+      "args": ["-I", "-X", "utf8", "-u", "D:/ABSOLUTE/PATH/TO/TAAgent/mcps/unreal_render_mcp/server.py"],
       "env": {
         "UE_HOST": "127.0.0.1",
         "UE_PORT": "55557"

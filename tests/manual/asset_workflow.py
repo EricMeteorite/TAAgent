@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Complete workflow test: import texture, mesh, create material, apply to mesh."""
 
+import argparse
 import json
 import os
 import time
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[4]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 TEMP_DIR = Path(os.environ.get("UE_CLI_TEMP_DIR", str(REPO_ROOT / ".taagent-local" / "tmp" / "ue_cli")))
 COMMAND_FILE = TEMP_DIR / "command.json"
 RESULT_FILE = TEMP_DIR / "result.json"
-OUTPUT_DIR = REPO_ROOT / "output"
 
 def send_command(cmd_type: str, params: dict, wait_seconds: float = 3.0) -> dict:
     """Send command and wait for result."""
@@ -39,6 +39,13 @@ def send_command(cmd_type: str, params: dict, wait_seconds: float = 3.0) -> dict
     return {"error": "timeout"}
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--texture", required=True, type=Path)
+    parser.add_argument("--mesh", required=True, type=Path)
+    args = parser.parse_args()
+    for source in (args.texture, args.mesh):
+        if not source.is_file():
+            parser.error(f"Input file not found: {source}")
     print("=" * 60)
     print("COMPLETE WORKFLOW TEST")
     print("=" * 60)
@@ -46,7 +53,7 @@ def main():
     # Step 1: Import texture
     print("\n[1] Importing texture...")
     result = send_command("import_asset", {
-        "source_path": str(OUTPUT_DIR / "lookdev_rgb.png"),
+        "source_path": str(args.texture.resolve()),
         "destination_path": "/Game/Test/Textures"
     })
     print(f"    Result: {result.get('success', False)}")
@@ -60,7 +67,7 @@ def main():
     # Step 2: Import mesh
     print("\n[2] Importing mesh...")
     result = send_command("import_asset", {
-        "source_path": str(OUTPUT_DIR / "test_cube.obj"),
+        "source_path": str(args.mesh.resolve()),
         "destination_path": "/Game/Test/Meshes"
     })
     print(f"    Result: {result.get('success', False)}")

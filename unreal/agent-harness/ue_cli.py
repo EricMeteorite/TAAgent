@@ -13,6 +13,8 @@ UE CLI - 通过 MCP 控制虚幻引擎
 
 import socket
 import json
+import os
+from pathlib import Path
 import click
 
 # MCP 配置
@@ -193,9 +195,14 @@ def spawn(type, location, name):
 
 
 @cli.command()
-@click.option('--output', '-o', default='output/cli_screenshot.png', help='输出路径')
+@click.option('--output', '-o', help='输出路径')
 def screenshot(output):
     """截取视口"""
+    if output is None:
+        runtime = Path(os.environ.get("TAAGENT_RUNTIME_ROOT") or Path(__file__).resolve().parents[2] / ".taagent-local")
+        directory = runtime / "output" / "viewport"
+        directory.mkdir(parents=True, exist_ok=True)
+        output = str(directory / "cli_screenshot.png")
     client = UEClient()
     result = client.send_command("get_viewport_screenshot", {
         "output_path": output

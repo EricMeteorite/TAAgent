@@ -109,6 +109,28 @@ def test_working_legacy_connection_is_not_duplicated_or_uninstalled(tmp_path):
 
 
 @pytest.mark.skipif(os.name != "nt", reason="Windows setup entry point")
+def test_management_menu_reads_saved_paths(tmp_path):
+    root = Path(__file__).resolve().parents[1]
+    checkout = tmp_path / "美术 & 项目 (UE)!"
+    tools_dir = checkout / "tools"
+    tools_dir.mkdir(parents=True)
+    menu = tools_dir / "管理TAAgent.bat"
+    shutil.copyfile(root / "tools" / menu.name, menu)
+    config = checkout / ".taagent-local/config/taagent_user.cfg"
+    config.parent.mkdir(parents=True)
+    renderdoc = checkout / "RenderDoc" / "qrenderdoc.exe"
+    renderdoc.parent.mkdir()
+    renderdoc.touch()
+    config.write_text(f"PROJECT_DIR={checkout}\nRENDERDOC_EXE={renderdoc.parent}\n", encoding="utf-8")
+
+    run = subprocess.run([os.environ["COMSPEC"], "/d", "/c", menu.name], cwd=tools_dir,
+                         input=b"Q\r\n", capture_output=True, timeout=10)
+    assert run.returncode == 0 and not run.stderr
+    output = run.stdout.decode("utf-8")
+    assert str(checkout) in output and str(renderdoc) in output
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows setup entry point")
 def test_failed_pip_cannot_report_installation_success(tmp_path):
     root = Path(__file__).resolve().parents[1]
     for rel in ("tools/common.ps1", "tools/setup_local.ps1", "pyproject.toml",

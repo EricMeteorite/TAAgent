@@ -1,15 +1,13 @@
 @echo off
 chcp 65001 >nul 2>&1
-setlocal EnableDelayedExpansion
+setlocal DisableDelayedExpansion
 
 :: ============================================================
 ::  TAAgent 一键管理工具
 ::  双击运行，按编号选择操作即可
 :: ============================================================
 
-set "TAAGENT_ROOT=%~dp0"
-:: Remove trailing backslash
-if "%TAAGENT_ROOT:~-1%"=="\" set "TAAGENT_ROOT=%TAAGENT_ROOT:~0,-1%"
+for %%I in ("%~dp0..") do set "TAAGENT_ROOT=%%~fI"
 
 set "TOOLS=%TAAGENT_ROOT%\tools"
 set "RUNTIME=%TAAGENT_ROOT%\.taagent-local"
@@ -33,9 +31,9 @@ echo  ============================================================
 echo              TAAgent 一键管理工具
 echo  ============================================================
 echo.
-echo   -- 首次使用 ------------------------------------------------
+echo   -- 环境维护 ------------------------------------------------
 echo.
-echo    [1]  首次安装 / 初始化环境
+echo    [1]  初始化或修复本地运行环境
 echo.
 echo   -- Unreal Engine -------------------------------------------
 echo.
@@ -61,12 +59,12 @@ echo    [Q]  退出
 echo.
 
 if defined SAVED_PROJECT_DIR (
-    echo   当前 UE 项目: %SAVED_PROJECT_DIR%
+    echo   当前 UE 项目: "%SAVED_PROJECT_DIR%"
 ) else (
     echo   当前 UE 项目: [未设置]
 )
 if defined SAVED_RENDERDOC_EXE (
-    echo   RenderDoc 路径: %SAVED_RENDERDOC_EXE%
+    echo   RenderDoc 路径: "%SAVED_RENDERDOC_EXE%"
 ) else (
     echo   RenderDoc 路径: [自动搜索]
 )
@@ -138,7 +136,7 @@ call :SAVE_CONFIG
 :DEPLOY_HAS_PATH
 echo.
 echo  ============================================
-echo   正在部署插件到: %SAVED_PROJECT_DIR%
+echo   正在部署插件到: "%SAVED_PROJECT_DIR%"
 echo  ============================================
 echo.
 powershell -ExecutionPolicy Bypass -File "%TOOLS%\deploy_ue_plugin.ps1" -ProjectDir "%SAVED_PROJECT_DIR%"
@@ -218,7 +216,7 @@ call :SAVE_CONFIG
 :REMOVE_HAS_PATH
 echo.
 echo  ============================================
-echo   正在从项目中移除插件: %SAVED_PROJECT_DIR%
+echo   正在从项目中移除插件: "%SAVED_PROJECT_DIR%"
 echo  ============================================
 echo.
 powershell -ExecutionPolicy Bypass -File "%TOOLS%\remove_ue_plugin.ps1" -ProjectDir "%SAVED_PROJECT_DIR%"
@@ -320,7 +318,7 @@ echo   设置 UE 项目路径
 echo  ============================================
 echo.
 if defined SAVED_PROJECT_DIR (
-    echo  当前路径: %SAVED_PROJECT_DIR%
+    echo  当前路径: "%SAVED_PROJECT_DIR%"
 )
 echo.
 echo  请输入包含 .uproject 文件的文件夹路径。
@@ -337,14 +335,14 @@ if not defined NEW_DIR (
 set "NEW_DIR=%NEW_DIR:"=%"
 if not exist "%NEW_DIR%" (
     echo.
-    echo  [错误] 路径不存在: %NEW_DIR%
+    echo  [错误] 路径不存在: "%NEW_DIR%"
     pause
     goto MENU
 )
 set "SAVED_PROJECT_DIR=%NEW_DIR%"
 call :SAVE_CONFIG
 echo.
-echo  [完成] UE 项目路径已保存为: %SAVED_PROJECT_DIR%
+echo  [完成] UE 项目路径已保存为: "%SAVED_PROJECT_DIR%"
 echo.
 pause
 goto MENU
@@ -360,7 +358,7 @@ echo   设置 RenderDoc 可执行文件路径
 echo  ============================================
 echo.
 if defined SAVED_RENDERDOC_EXE (
-    echo  当前路径: %SAVED_RENDERDOC_EXE%
+    echo  当前路径: "%SAVED_RENDERDOC_EXE%"
 )
 echo.
 echo  请输入 qrenderdoc.exe 的完整路径。
@@ -377,7 +375,7 @@ set "NEW_RDC=%NEW_RDC:"=%"
 call :NORMALIZE_RENDERDOC_PATH NEW_RDC
 if not exist "%NEW_RDC%" (
     echo.
-    echo  [错误] 文件不存在: %NEW_RDC%
+    echo  [错误] 文件不存在: "%NEW_RDC%"
     pause
     goto MENU
 )
@@ -390,7 +388,7 @@ if exist "%NEW_RDC%\*" (
 set "SAVED_RENDERDOC_EXE=%NEW_RDC%"
 call :SAVE_CONFIG
 echo.
-echo  [完成] RenderDoc 路径已保存为: %SAVED_RENDERDOC_EXE%
+echo  [完成] RenderDoc 路径已保存为: "%SAVED_RENDERDOC_EXE%"
 echo.
 pause
 goto MENU
@@ -403,8 +401,8 @@ goto MENU
 :: ============================================================
 :NORMALIZE_RENDERDOC_PATH
 setlocal EnableDelayedExpansion
-call set "VALUE=%%%~1%%"
-set "VALUE=%VALUE:"=%"
+set "VALUE=!%~1!"
+set "VALUE=!VALUE:"=!"
 if defined VALUE if "!VALUE:~-1!"=="\" set "VALUE=!VALUE:~0,-1!"
 if defined VALUE if "!VALUE:~-1!"=="/" set "VALUE=!VALUE:~0,-1!"
 if exist "!VALUE!\qrenderdoc.exe" set "VALUE=!VALUE!\qrenderdoc.exe"
@@ -426,9 +424,9 @@ echo  这将执行以下操作:
 echo.
 if defined SAVED_PROJECT_DIR (
     echo    1. 从你的 UE 项目中移除 TAAgent 插件集
-    echo       (%SAVED_PROJECT_DIR%\Plugins\UnrealMCP, AssetValidation 等)
+    echo       "%SAVED_PROJECT_DIR%\Plugins" 下的 UnrealMCP、AssetValidation 等
 ) else (
-    echo    1. (未设置 UE 项目路径，跳过插件移除)
+    echo    1. 跳过插件移除（未设置 UE 项目路径）
 )
 echo    2. 删除 TAAgent 本地运行目录 (.taagent-local)
 echo    3. 移除当前安装在 AI 客户端里登记的 TAAgent 连接
@@ -464,7 +462,7 @@ if defined SAVED_PROJECT_DIR (
 
 :: Step 2: Remove local runtime
 if exist "%RUNTIME%" (
-    echo  正在删除本地运行目录 (.taagent-local)...
+    echo  正在删除本地运行目录 .taagent-local ...
     rmdir /s /q "%RUNTIME%"
     echo  已删除。
 ) else (
@@ -476,7 +474,7 @@ echo  ============================================
 echo  卸载完成！
 echo.
 echo  你现在可以直接删除整个 TAAgent 文件夹：
-echo    %TAAGENT_ROOT%
+echo    "%TAAGENT_ROOT%"
 echo.
 echo  你的引擎、项目、系统环境都已恢复原样。
 echo  ============================================
@@ -491,9 +489,11 @@ goto MENU
 if not exist "%RUNTIME%\config" (
     mkdir "%RUNTIME%\config" >nul 2>&1
 )
+setlocal EnableDelayedExpansion
 (
-    echo PROJECT_DIR=%SAVED_PROJECT_DIR%
-    echo RENDERDOC_EXE=%SAVED_RENDERDOC_EXE%
-) > "%CONFIG_FILE%"
+    echo(PROJECT_DIR=!SAVED_PROJECT_DIR!
+    echo(RENDERDOC_EXE=!SAVED_RENDERDOC_EXE!
+) > "!CONFIG_FILE!"
+endlocal
 exit /b
 

@@ -17,6 +17,8 @@ if not __package__:
 
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
+from tempfile import gettempdir
 from typing import AsyncIterator, Dict, Any
 
 from fastmcp import FastMCP
@@ -92,21 +94,19 @@ from tools import (
 )
 
 
-# Configure logging – write to .taagent-local/logs/ when available, else CWD
-_log_dir = os.environ.get("TAAGENT_RUNTIME_ROOT")
-_log_path = (
-    os.path.join(_log_dir, "logs", "unreal_render_mcp.log")
-    if _log_dir
-    else "unreal_render_mcp.log"
-)
-os.makedirs(os.path.dirname(_log_path) if os.path.dirname(_log_path) else ".", exist_ok=True)
+_checkout = Path(__file__).resolve().parents[2]
+_default_runtime = _checkout / ".taagent-local" if (_checkout / "pyproject.toml").is_file() else Path(gettempdir()) / "TAAgent"
+_log_dir = Path(os.environ.get("TAAGENT_RUNTIME_ROOT") or _default_runtime) / "logs"
+try:
+    _log_dir.mkdir(parents=True, exist_ok=True)
+    _log_handler = logging.FileHandler(_log_dir / "unreal_render_mcp.log", encoding="utf-8")
+except OSError:
+    _log_handler = logging.StreamHandler(sys.stderr)
 
 logging.basicConfig(
     level=logging.DEBUG,
     format='%(asctime)s - %(name)s - %(levelname)s - [%(filename)s:%(lineno)d] - %(message)s',
-    handlers=[
-        logging.FileHandler(_log_path),
-    ]
+    handlers=[_log_handler],
 )
 logger = logging.getLogger("UnrealRenderMCP")
 

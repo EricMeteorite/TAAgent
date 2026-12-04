@@ -26,9 +26,10 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["agent*", "mcps*", "src*"]
+include = ["mcps*", "src*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+cache_dir = ".taagent-local/pytest-cache"
 norecursedirs = [".git", ".venv", ".taagent-local", "ta_agent_workspace.egg-info"]
 addopts = "-ra"

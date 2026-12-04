@@ -1,24 +1,45 @@
 from __future__ import annotations
 
 import importlib
-import py_compile
+import runpy
 from pathlib import Path
+from types import SimpleNamespace
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_manual_scripts_compile() -> None:
-    for relative_path in (
-        "unreal/agent-harness/init_unreal.py",
-        "test_screenshot_rgb.py",
-        "unreal/agent-harness/auto_reload_system.py",
-        "unreal/agent-harness/test_direct_udp.py",
-        "unreal/agent-harness/test_import.py",
-        "unreal/agent-harness/test_ue_direct.py",
-        "unreal/agent-harness/test_ue_simple.py",
+    harness = REPO_ROOT / "unreal" / "agent-harness"
+    for path in (
+        harness / "init_unreal.py",
+        harness / "auto_reload_system.py",
+        *(REPO_ROOT / "tests" / "manual").glob("*.py"),
     ):
-        py_compile.compile(str(REPO_ROOT / relative_path), doraise=True)
+        compile(path.read_bytes(), str(path), "exec")
+
+
+def test_root_has_one_windows_entry_point() -> None:
+    assert [p.name for p in REPO_ROOT.glob("*TAAgent.bat")] == ["安装TAAgent.bat"]
+    assert (REPO_ROOT / "tools" / "管理TAAgent.bat").is_file()
+
+
+def test_manual_viewport_probe_uses_runtime_output(tmp_path, monkeypatch) -> None:
+    probe = runpy.run_path(str(REPO_ROOT / "tests/manual/viewport_screenshot_rgb.py"))
+    tool_file = Path(probe["_load_viewport_tool"]().__file__).resolve()
+    assert tool_file == REPO_ROOT / "mcps/unreal_render_mcp/tools/viewport.py"
+    calls = []
+
+    def capture(**options):
+        calls.append((options["output_mode"], Path(options["output_path"])))
+        return {"success": True}
+
+    monkeypatch.setenv("TAAGENT_RUNTIME_ROOT", str(tmp_path))
+    viewport = SimpleNamespace(get_viewport_screenshot=capture)
+    monkeypatch.setitem(probe["main"].__globals__, "_load_viewport_tool", lambda: viewport)
+    probe["main"]()
+    output = tmp_path / "output" / "viewport"
+    assert calls == [("rgb", output / "test_rgb.png"), ("file", output / "test_file.png")]
 
 
 def test_pyproject_declares_fastmcp_dependency() -> None:

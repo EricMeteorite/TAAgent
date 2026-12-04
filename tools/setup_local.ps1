@@ -71,6 +71,20 @@ function Invoke-Python([string]$Executable, [string[]]$Arguments) {
     if ($LASTEXITCODE -ne 0) { throw "Python step failed (exit $LASTEXITCODE). See the message above." }
 }
 
+function Clear-NewEggInfo([string[]]$Directories) {
+    # pip installs the usable distribution metadata in the venv. Only clean directories
+    # that were absent before this install.
+    $generated = @("PKG-INFO", "SOURCES.txt", "dependency_links.txt", "entry_points.txt", "requires.txt", "top_level.txt")
+    foreach ($directory in $Directories) {
+        if (-not [IO.Directory]::Exists($directory)) { continue }
+        if ([IO.File]::GetAttributes($directory) -band [IO.FileAttributes]::ReparsePoint) { continue }
+        $files = @(Get-ChildItem -LiteralPath $directory -Force)
+        if ($files | Where-Object { $_.PSIsContainer -or $_.Name -notin $generated -or ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) }) { continue }
+        foreach ($file in $files) { [IO.File]::Delete($file.FullName) }
+        [IO.Directory]::Delete($directory)
+    }
+}
+
 Set-TaAgentProcessEnvironment
 Write-Host "正在准备 TAAgent。首次安装需要联网。"
 $repo = Get-TaAgentRepoRoot
@@ -115,11 +129,16 @@ try {
     }
     if (-not $installed) {
         Write-Host "[TAAgent] Installing workspace packages..."
+        $metadata = @("ta_agent_workspace.egg-info", "unreal\agent-harness\cli_anything_unreal.egg-info")
+        $newMetadata = @($metadata | ForEach-Object { Join-Path $repo $_ } | Where-Object { -not (Test-Path -LiteralPath $_) })
         Push-Location -LiteralPath $repo
         try {
             Invoke-Python $python @("-m", "pip", "install", "-e", ".", "-e", "./unreal/agent-harness",
                 "-r", "./mcps/unreal_render_mcp/requirements.txt")
-        } finally { Pop-Location }
+        } finally {
+            Pop-Location
+            Clear-NewEggInfo $newMetadata
+        }
         Invoke-Python $python @("-m", "pip", "check")
     }
     & (Join-Path $PSScriptRoot "generate_local_mcp_config.ps1")

@@ -55,6 +55,8 @@ TA Agent
 │   │   └── README.md
 │   │
 │   ├── ue_pie_regression/        # 独立 PIE 回归、组件缩放与材质槽断言
+│   ├── ue_blueprint_regression/  # 蓝图定位、整理及验证
+│   ├── ue_niagara_ui/            # Niagara 查找、UI 转换及播放验证
 │   └── unreal_render_mcp/        # UE 创作类 MCP
 │       ├── server.py             # 主入口
 │       ├── handlers/             # 请求处理器
@@ -67,6 +69,7 @@ TA Agent
 │   └── reference/                # 从旧工作流迁移出的项目参考资料
 │
 ├── plugins/unreal/               # UE C++ 插件
+│   ├── NiagaraAtlasBakerTool/    # 给美术使用的独立 Niagara 图集烘焙工具
 │   └── UnrealMCP/RenderingMCP/   # UE 项目
 │       └── Plugins/
 │           ├── UnrealMCP/        # MCP 插件源码
@@ -74,8 +77,11 @@ TA Agent
 │
 ├── config/                       # 配置模板
 ├── unreal/                       # Unreal CLI harness 与辅助脚本
+├── tests/                        # 自动测试，需手动运行的 UE 检查在 manual/ 下
+├── thirdparty/                   # 随附的第三方 RenderDoc 工具及许可证
 ├── .taagent-local/               # 本地自包含运行时（生成）
-└── tools/                        # 辅助工具
+├── tools/                        # 管理菜单、安装与维护脚本
+└── 安装TAAgent.bat               # 首次安装入口
 ```
 
 ---
@@ -279,26 +285,9 @@ powershell -ExecutionPolicy Bypass -File .\tools\setup_local.ps1 -ConnectClients
 
 ### MCP 配置
 
-任意支持自定义 MCP Server 的客户端都可以使用下面的配置结构：
+双击安装会生成带本机实际路径的配置。手动接入支持本地 MCP 的客户端时，可以查看字段示例。[MCP 配置模板](config/mcp_config.example.json)
 
-```json
-{
-  "mcpServers": {
-    "renderdoc": {
-      "command": "python",
-      "args": ["-m", "mcp_server.server"],
-      "cwd": "D:/ABSOLUTE/PATH/TO/TAAgent/mcps/renderdoc_mcp"
-    },
-    "unreal-render": {
-      "command": "python",
-      "args": ["server.py"],
-      "cwd": "D:/ABSOLUTE/PATH/TO/TAAgent/mcps/unreal_render_mcp"
-    }
-  }
-}
-```
-
-也可以直接运行：
+需要重新生成本机配置时，运行以下命令。
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\tools\generate_local_mcp_config.ps1
@@ -316,19 +305,9 @@ powershell -ExecutionPolicy Bypass -File .\tools\generate_local_mcp_config.ps1
 
 ---
 
-## 编译
+## 安装后的维护
 
-```bash
-# Windows 推荐入口
-TAAgent.bat
-
-# 或直接运行 tools/ 下的 PowerShell 脚本：
-# tools/setup_local.ps1
-# tools/open_renderdoc_local.ps1
-# tools/trigger_renderdoc_live_capture.ps1
-# tools/start_renderdoc_mcp.ps1
-# tools/start_unreal_mcp.ps1
-```
+需要设置 UE 路径、管理插件、启动 RenderDoc 或卸载时，打开工具目录里的管理菜单。[管理 TAAgent](tools/管理TAAgent.bat)
 
 ---
 

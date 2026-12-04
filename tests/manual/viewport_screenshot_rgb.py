@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import base64
 import importlib.util
+import os
 from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _load_viewport_tool():
-    repo_root = Path(__file__).resolve().parent
-    viewport_path = repo_root / "mcps" / "unreal_render_mcp" / "tools" / "viewport.py"
+    viewport_path = REPO_ROOT / "mcps" / "unreal_render_mcp" / "tools" / "viewport.py"
     spec = importlib.util.spec_from_file_location("taagent_viewport_tool", viewport_path)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"Unable to load viewport tool from {viewport_path}")
@@ -21,7 +23,8 @@ def _load_viewport_tool():
 
 def main() -> None:
     viewport = _load_viewport_tool()
-    output_dir = Path(__file__).resolve().parent / "output"
+    runtime = Path(os.environ.get("TAAGENT_RUNTIME_ROOT") or REPO_ROOT / ".taagent-local")
+    output_dir = runtime / "output" / "viewport"
     output_dir.mkdir(parents=True, exist_ok=True)
 
     print("=" * 50)
