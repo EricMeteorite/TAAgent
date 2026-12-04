@@ -7,15 +7,14 @@
 - 所有 Python 依赖都安装在 TAAgent/.taagent-local/.venv 里。
 - 所有 pip 缓存、临时文件、IPC 文件、运行日志都写在 TAAgent/.taagent-local 里。
 - 不修改系统 Python。
-- 不往系统级 MCP 配置里自动写入任何内容。
-- 不往系统 AppData 安装 RenderDoc 扩展。
-- 你删除整个 TAAgent 文件夹后，TAAgent 自己留下的内容也会一起消失。
+- 同事双击 `安装TAAgent.bat` 时，安装程序会把 TAAgent 连接登记到当前用户已有的 AI 客户端。命令行的基础安装只生成本地配置。
+- 使用双击安装后可通过管理菜单移除本次登记的连接。
 
 需要提前说明的边界:
 
 - 本项目不是一个纯离线小工具，它依赖外部宿主程序: RenderDoc 和 Unreal Engine。
 - 这两个程序本身必须已经存在，或者由你另外准备。TAAgent 无法把完整的 RenderDoc/Unreal Engine 也打包进当前仓库。
-- 但是，TAAgent 对这两个外部程序的接入方式已经被改成无污染模式: 不往系统目录安装扩展，不写系统级配置，只在当前仓库下保存自己的运行状态。
+- 编辑器播放需要匹配项目的 UE，分析抓帧需要 RenderDoc。安装自检可以独立运行。
 
 ## 1. 这个项目到底是什么
 
@@ -52,7 +51,13 @@ TAAgent 不是单一程序，而是三块东西组合起来:
 
 ## 3. 第一次部署
 
-### 3.0 推荐方式: 双击 TAAgent.bat
+### 3.0 从 GitHub 下载后双击安装
+
+在 GitHub 选择 **Code → Download ZIP**，完整解压到长期使用的文件夹。先打开并登录自己的 AI 客户端一次，再双击 **安装TAAgent.bat**。Windows x64 和 ARM64 可以自动准备私有 Python，首次安装需要能访问 NuGet 和 Python 软件包源。安装会核对下载的 Python 哈希，通过 MCP 启动两个服务，在临时项目中完成一次 Niagara 检索，然后列出已配置的客户端。按提示重开客户端后即可对话。
+
+安装中断可直接重试。下载新版本到另一文件夹时，在新位置再次双击即可更新由安装程序登记的连接。请保留当前使用的解压目录。
+
+### 管理已安装的工具
 
 仓库根目录有一个 TAAgent.bat，双击打开后会显示一个菜单，所有操作都可以通过输入编号完成:
 
@@ -86,7 +91,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\setup_local.ps1
 - 安装 Unreal CLI 命令行包
 - 生成本地 MCP 配置文件
 
-如果脚本报错 “未找到可用的 Python 3.10+”，先安装 Python 3.10 或更高版本，然后重新执行。
+需要同时连接客户端时，加 `-ConnectClients`。两种方式都优先使用已有环境，缺少合适的 Python 时会在本地运行目录中准备私有副本。
 
 ## 4. RenderDoc 模块怎么用
 
@@ -271,18 +276,21 @@ powershell -ExecutionPolicy Bypass -File .\tools\show_unreal_python_console_snip
 
 ## 6. 如何接到 MCP 客户端里
 
-本地配置文件会自动生成到这里:
+双击安装会识别已创建的用户配置，并登记 `taagent-unreal` 和 `taagent-renderdoc`。重复运行会更新本安装管理的条目。已有的其他 MCP、账号配置、注释和工具审批偏好会保留。客户端遇到格式错误或其他工具占用同名条目时会单独提示。首次启用或授权请按客户端自己的提示操作。
 
-- .taagent-local/config/mcp_config.local.json
+| 客户端 | 连接位置 |
+|---|---|
+| Codex | 用户配置目录的 `config.toml`，支持 `CODEX_HOME` |
+| Cursor | `~/.cursor/mcp.json` |
+| Claude Desktop | 用户 Claude 目录中的 `claude_desktop_config.json`，包括 Windows 打包版的用户目录 |
+| Claude Code | `~/.claude.json` 的用户级 MCP |
+| VS Code、VS Code Insiders | 默认用户配置文件的 `User/mcp.json` |
+| Gemini CLI | `~/.gemini/settings.json` |
+| CodeBuddy CLI | 用户级 MCP 文件，沿用已有配置的优先顺序 |
 
-这个文件不会自动写入你的客户端，只是供你复制内容使用。
+**其他 AI** 使用 `mcpServers` 格式时可导入 `.taagent-local/config/mcp_config.local.json`，使用 `servers` 格式时可导入同目录的 `mcp_config.servers.json`。如果客户端分别要求“命令、参数、环境变量”，取同一条目里的 `command`、`args`、`env`。这些连接使用本机 stdio，需要客户端支持启动本地进程。仅接受远程 URL 的产品需要另外部署远程服务。
 
-如果你的 MCP 客户端支持自定义 server config，把里面的内容拷进去即可。
-
-它的逻辑是:
-
-- RenderDoc MCP 通过 powershell 调 tools/start_renderdoc_mcp.ps1
-- Unreal MCP 通过 powershell 调 tools/start_unreal_mcp.ps1
+客户端自带的工具上限、账号权限和管理员策略仍然适用。桌面端的配置方式见 [Codex MCP](https://developers.openai.com/codex/mcp/)、[Cursor MCP](https://cursor.com/guides/coding-agent-mcp) 和 [Claude Desktop 本地 MCP](https://modelcontextprotocol.io/docs/develop/connect-local-servers)。
 
 ## 7. 推荐使用顺序
 
@@ -293,6 +301,8 @@ powershell -ExecutionPolicy Bypass -File .\tools\show_unreal_python_console_snip
 3. 运行 tools/start_renderdoc_mcp.ps1
 4. 在 RenderDoc 里打开 capture
 5. 在你的 MCP 客户端里连接 RenderDoc server
+
+如果你用 AI 查询 Niagara、在副本中转换 UI 或回归蓝图，双击安装后即可在对话中提供项目路径。以下步骤适用于要连接正在运行的编辑器并使用项目插件的工作流。
 
 如果你主要做 Unreal 操作 (用自己的项目):
 
@@ -384,6 +394,8 @@ TAAgent 自己可以做到独立，但宿主软件仍然要存在。
 
 ### 8.6 我用完了想彻底卸载怎么做
 
+双击管理工具 `TAAgent.bat` 后选 `0`，会先移除当前安装在 AI 客户端中登记的连接。菜单还会清理本地运行目录，请先保存其中需要保留的交付文件和验证报告。若只想断开 AI 连接，可从 TAAgent 目录运行 `.\.taagent-local\.venv\Scripts\python.exe tools/setup_ai_clients.py remove`。
+
 完整卸载步骤:
 
 1. 关闭 UE 编辑器
@@ -401,7 +413,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\remove_ue_plugin.ps1 -ProjectDi
 
 3. 删除 TAAgent 整个文件夹
 
-之后你的系统、引擎、项目都恢复到安装前的状态。
+手动删除安装目录前，先按本节的断开连接步骤清理客户端条目。
 
 ## 9. 你现在最应该执行的命令
 
@@ -444,5 +456,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\remove_ue_plugin.ps1 -ProjectDi
 # 如果 UE 还开着，可让脚本自动关闭编辑器后再卸载
 powershell -ExecutionPolicy Bypass -File .\tools\remove_ue_plugin.ps1 -ProjectDir "D:\你的项目路径" -ForceCloseEditor
 
-# 然后删除 TAAgent 整个文件夹即可
+# 使用过双击安装时，先断开当前安装的 AI 连接
+.\.taagent-local\.venv\Scripts\python.exe tools/setup_ai_clients.py remove
+# 保存需要的输出后再删除 TAAgent 目录
 ```

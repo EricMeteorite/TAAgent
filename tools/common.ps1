@@ -38,7 +38,7 @@ function Get-TaAgentRuntimeRoot {
 
 function Get-TaAgentVenvPython {
     $pythonPath = Join-Path (Get-TaAgentRuntimeRoot) ".venv\Scripts\python.exe"
-    if (-not (Test-Path $pythonPath)) {
+    if (-not (Test-Path -LiteralPath $pythonPath)) {
         throw "Local virtual environment not found: $pythonPath. Run tools/setup_local.ps1 first."
     }
     return $pythonPath
@@ -58,9 +58,7 @@ function Initialize-TaAgentRuntimeDirectories {
     )
 
     foreach ($directory in $directories) {
-        if (-not (Test-Path $directory)) {
-            New-Item -ItemType Directory -Path $directory -Force | Out-Null
-        }
+        [IO.Directory]::CreateDirectory($directory) | Out-Null
     }
 }
 

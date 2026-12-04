@@ -431,6 +431,7 @@ if defined SAVED_PROJECT_DIR (
     echo    1. (未设置 UE 项目路径，跳过插件移除)
 )
 echo    2. 删除 TAAgent 本地运行目录 (.taagent-local)
+echo    3. 移除当前安装在 AI 客户端里登记的 TAAgent 连接
 echo.
 echo  操作完成后你可以直接删除整个 TAAgent 文件夹，
 echo  不会在系统、引擎或项目中留下任何残留。
@@ -444,6 +445,15 @@ if /i not "%CONFIRM%"=="Y" (
 )
 
 echo.
+
+if exist "%RUNTIME%\.venv\taagent-install.txt" (
+    "%RUNTIME%\.venv\Scripts\python.exe" -X utf8 "%TOOLS%\setup_ai_clients.py" remove
+    if errorlevel 1 (
+        echo  无法移除本安装的 AI 连接，请处理上方提示后重试。
+        pause
+        goto MENU
+    )
+)
 
 :: Step 1: Remove plugin from project
 if defined SAVED_PROJECT_DIR (

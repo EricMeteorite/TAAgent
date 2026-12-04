@@ -2,6 +2,14 @@
 
 **AI-Powered Technical Artist** - 一个具备专业 TA 能力的智能代理。
 
+## Windows 首次安装
+
+1. 在 GitHub 点 **Code → Download ZIP**，将压缩包完整解压到准备长期存放 TAAgent 的文件夹。
+2. 打开并登录平时使用的 AI 客户端一次，然后双击解压目录里的 **安装TAAgent.bat**。首次安装需要联网，电脑缺少 Python 时会自动下载到 TAAgent 文件夹。
+3. 看到客户端名称和“已配置”后，完全退出并重新打开该客户端。可以直接说：“用 TAAgent 帮我找这个 UE 项目里的睡眠特效。” 第一次使用时告诉 AI 项目的 `.uproject` 路径。
+
+安装程序会实测两个 MCP 服务，并用临时测试项目执行一次 Niagara 查询。可自动配置 Codex、Cursor、Claude Desktop、Claude Code、VS Code 默认配置文件、Gemini CLI 和 CodeBuddy CLI。其他支持本地 MCP 的 AI 可以导入生成的通用配置。解压目录也是运行目录，请保留。UE 内播放需要能打开目标项目的引擎。[客户端配置与卸载说明](docs/DEPLOYMENT_ZH-CN.md#6-如何接到-mcp-客户端里)
+
 ## 核心理念
 
 TA Agent 不只是被动响应工具调用，而是具备：
@@ -253,17 +261,18 @@ python -m mcps.ue_niagara_ui convert convert-request.json
 
 | 依赖 | 版本 |
 |------|------|
-| Python | 3.10+ |
+| Python | 3.10+，Windows 双击安装可自动准备 |
 | RenderDoc | 1.20+ |
 | Unreal Engine | 5.3+ (推荐 5.7) |
 
 ### 首次设置
 
 ```bash
-# 推荐方式：运行自包含本地部署脚本
+# 仅准备本地环境和配置文件
 powershell -ExecutionPolicy Bypass -File .\tools\setup_local.ps1
 
-# 或直接双击仓库根目录下的 TAAgent.bat
+# 同时测试服务并连接本机的 AI 客户端，与双击安装TAAgent.bat 相同
+powershell -ExecutionPolicy Bypass -File .\tools\setup_local.ps1 -ConnectClients
 ```
 
 这会在 `.taagent-local/` 下创建本地虚拟环境、缓存、IPC 目录和 MCP 配置，不污染系统 Python 与系统级配置。

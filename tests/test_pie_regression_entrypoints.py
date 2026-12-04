@@ -65,11 +65,11 @@ def test_stdio_discovery_and_call_from_another_directory(tmp_path):
             await session.initialize()
             listed = {tool.name: tool for tool in (await session.list_tools()).tools}
             assert set(listed) == {"run_pie_regression", "evaluate_pie_trace", "run_pie_input_comparison"}
-            assert "config_path" in listed["run_pie_regression"].inputSchema["required"]
+            assert "config_path" in listed["run_pie_regression"].model_dump(by_alias=True)["inputSchema"]["required"]
             reply = await session.call_tool("evaluate_pie_trace", {
                 "config_path": str(config), "trace_path": "missing.utrace",
             })
-            assert not reply.isError
+            assert not reply.model_dump(by_alias=True).get("isError")
             assert json.loads(reply.content[0].text)["status"] == "unverified"
 
     asyncio.run(probe())

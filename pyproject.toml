@@ -5,8 +5,9 @@ description = "TA Agent - AI-powered Technical Artist with MCP tools for renderi
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "mcp>=1.0.0",
-    "fastmcp>=2.0.0",
+    "mcp>=1.0.0,<3",
+    "fastmcp>=2.0.0,<5",
+    "tomlkit>=0.13,<1",
 ]
 
 [project.scripts]
